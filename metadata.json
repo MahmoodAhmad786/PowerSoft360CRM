@@ -1,0 +1,6 @@
+{
+  "name": "AxiomLedger",
+  "description": "Enterprise SoftwareHouse CMS, 3-Level Chart of Accounts, Subscription Billing, Biometric Payroll, and RBAC Control Plane.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

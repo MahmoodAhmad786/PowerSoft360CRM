@@ -1,0 +1,1103 @@
+{
+  "entities": {
+    "AdminMarker": {
+      "title": "Admin Marker",
+      "description": "Trusted administrator marker document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "Role": {
+      "title": "Role",
+      "description": "RBAC role definition with granular module permissions.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 240 },
+        "isSystem": { "type": "boolean" },
+        "permissions": { "type": "object", "description": "Module permission matrix map." },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "isSystem", "permissions", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "AuthBootstrapMeta": {
+      "title": "Auth Bootstrap Metadata",
+      "description": "One-time workspace administrator initialization lock to prevent duplicate Super Admin claiming.",
+      "type": "object",
+      "properties": {
+        "initialized": { "type": "boolean" },
+        "adminUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminUsername": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "adminEmail": { "type": "string", "maxLength": 180 },
+        "workspaceOwnerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["initialized", "adminUid", "adminUsername", "adminEmail", "workspaceOwnerUid", "createdAt"]
+    },
+    "StaffUser": {
+      "title": "Staff User",
+      "description": "Staff user access record linked to an RBAC role and application login credential.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 64 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "roleId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roleName": { "type": "string", "maxLength": 64 },
+        "department": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "credentialId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceOwnerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "roleId", "roleName", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "ServiceItem": {
+      "title": "Service Item",
+      "description": "Defined software service or license item with rate in PKR, service type, agreement description, and terms.",
+      "type": "object",
+      "properties": {
+        "itemCode": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "itemName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "itemCategory": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "serviceType": { "type": "string", "enum": ["Visit", "Year Closing", "Monthly Backend", "Quarterly Backend", "Yearly Backend Support"] },
+        "description": { "type": "string", "maxLength": 600 },
+        "rate": { "type": "number" },
+        "isApplicationLicense": { "type": "boolean" },
+        "agreementDescription": { "type": "string", "maxLength": 2000 },
+        "termsAndConditions": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["Active", "Inactive"] },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemCode", "itemName", "itemCategory", "serviceType", "rate", "isApplicationLicense", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "Account": {
+      "title": "Chart Account",
+      "description": "3-Level Chart of Accounts (01-001-0000) supporting Cash, Bank, Customer Category, and GL reporting in PKR.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "level": { "type": "number" },
+        "accountType": { "type": "string", "enum": ["Asset", "Liability", "Equity", "Revenue", "Expense"] },
+        "subType": { "type": "string", "enum": ["Group", "Cash", "Bank", "Customer", "Receivable", "Payable", "Standard"] },
+        "parentId": { "type": "string", "maxLength": 128 },
+        "normalBalance": { "type": "string", "enum": ["Debit", "Credit"] },
+        "balance": { "type": "number" },
+        "isSystem": { "type": "boolean" },
+        "contactPerson": { "type": "string", "maxLength": 100 },
+        "contactDesignation": { "type": "string", "maxLength": 80 },
+        "logoUrl": { "type": "string", "maxLength": 35000 },
+        "email": { "type": "string", "maxLength": 180 },
+        "mobile": { "type": "string", "maxLength": 32 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "address": { "type": "string", "maxLength": 240 },
+        "taxId": { "type": "string", "maxLength": 64 },
+        "openingBalance": { "type": "number" },
+        "totalSpent": { "type": "number" },
+        "loyaltyTier": { "type": "string", "enum": ["Gold", "Silver", "Bronze"] },
+        "loyaltyPoints": { "type": "number" },
+        "customerStatus": { "type": "string", "enum": ["Active", "On Hold", "Blacklisted", "Archived"] },
+        "blacklistReason": { "type": "string", "maxLength": 500 },
+        "blacklistedAt": { "type": "string", "maxLength": 40 },
+        "blacklistedByName": { "type": "string", "maxLength": 100 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "level", "accountType", "subType", "normalBalance", "balance", "isSystem", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "ProjectDefinition": {
+      "title": "Project Definition",
+      "description": "Master SoftwareHouse project catalog entry (Project ID, Description, Type Desktop/Cloud/Mobile/Web/etc.) before attachment to customers.",
+      "type": "object",
+      "properties": {
+        "projectCode": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "projectType": { "type": "string", "enum": ["Desktop", "Cloud", "Mobile", "Web", "Hybrid", "API & Backend"] },
+        "description": { "type": "string", "maxLength": 600 },
+        "defaultSupportModel": { "type": "string", "enum": ["Dedicated SLA 24/7", "Managed Cloud Retainer", "Standard Business Hours", "On-Demand T&M"] },
+        "defaultMonthlyFee": { "type": "number" },
+        "defaultContractValue": { "type": "number" },
+        "status": { "type": "string", "enum": ["Active", "Archived"] },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectCode", "name", "projectType", "defaultSupportModel", "defaultMonthlyFee", "defaultContractValue", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Client project attached to a Customer Chart Account with project type and backend support model.",
+      "type": "object",
+      "properties": {
+        "projectDefId": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "code": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "projectType": { "type": "string", "enum": ["Desktop", "Cloud", "Mobile", "Web", "Hybrid", "API & Backend"] },
+        "supportModel": { "type": "string", "enum": ["Dedicated SLA 24/7", "Managed Cloud Retainer", "Standard Business Hours", "On-Demand T&M"] },
+        "supportMonthlyFee": { "type": "number" },
+        "slaResponseHours": { "type": "number" },
+        "contractValue": { "type": "number" },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "targetDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["Planning", "In Progress", "UAT", "Completed", "On Hold"] },
+        "progress": { "type": "number" },
+        "description": { "type": "string", "maxLength": 500 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "customerName", "code", "name", "supportModel", "supportMonthlyFee", "contractValue", "status", "progress", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "Milestone": {
+      "title": "Milestone",
+      "description": "Billable project delivery milestone.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "deliverables": { "type": "string", "maxLength": 400 },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "billingAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Pending", "In Progress", "Completed", "Billed"] },
+        "invoiceId": { "type": "string", "maxLength": 128 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "customerId", "title", "dueDate", "billingAmount", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "Allocation": {
+      "title": "Allocation",
+      "description": "Employee resource allocation on a project.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectName": { "type": "string", "maxLength": 140 },
+        "employeeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeName": { "type": "string", "maxLength": 100 },
+        "roleOnProject": { "type": "string", "maxLength": 80 },
+        "allocationPct": { "type": "number" },
+        "hourlyRate": { "type": "number" },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "endDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["Active", "Planned", "Released"] },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "projectName", "employeeId", "employeeName", "roleOnProject", "allocationPct", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "Recurring Monthly, Quarterly, or Yearly billing plan assigned to a customer.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "planName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "billingCycle": { "type": "string", "enum": ["Monthly", "Quarterly", "Yearly"] },
+        "amount": { "type": "number" },
+        "supportTier": { "type": "string", "maxLength": 80 },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "nextBillingDate": { "type": "string", "maxLength": 20 },
+        "autoRenew": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["Active", "Paused", "Cancelled"] },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "customerName", "planName", "billingCycle", "amount", "nextBillingDate", "autoRenew", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Multi-line service invoice in PKR with agreement description, terms, previous balance, and discount.",
+      "type": "object",
+      "properties": {
+        "invoiceNumber": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "subscriptionId": { "type": "string", "maxLength": 128 },
+        "issueDate": { "type": "string", "maxLength": 20 },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "billingMode": { "type": "string", "enum": ["service", "employee_hours", "combined"] },
+        "lineItems": { "type": "array", "description": "Bounded array of up to 30 service or employee-wise working hours invoice line item objects." },
+        "includePreviousBalance": { "type": "boolean" },
+        "previousBalanceAmount": { "type": "number" },
+        "discountType": { "type": "string", "enum": ["Percentage", "Fixed"] },
+        "discountValue": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "taxRate": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "subtotal": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "balanceDue": { "type": "number" },
+        "status": { "type": "string", "enum": ["Draft", "Sent", "Partial", "Paid", "Overdue"] },
+        "isPosted": { "type": "boolean" },
+        "postedJournalEntryId": { "type": "string", "maxLength": 128 },
+        "postedAt": { "type": "string", "maxLength": 40 },
+        "lastReminderSentAt": { "type": "string", "maxLength": 40 },
+        "reminderCount": { "type": "number" },
+        "showBankAccounts": { "type": "boolean" },
+        "paymentBankAccounts": { "type": "array", "description": "Bounded array of up to 2 selected company bank accounts for invoice payment remittance." },
+        "agreementDescription": { "type": "string", "maxLength": 2000 },
+        "termsAndConditions": { "type": "string", "maxLength": 2000 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["invoiceNumber", "customerId", "customerName", "issueDate", "dueDate", "lineItems", "includePreviousBalance", "previousBalanceAmount", "discountType", "discountValue", "discountAmount", "subtotal", "totalAmount", "paidAmount", "balanceDue", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "CompanyBankAccount": {
+      "title": "Company Bank Account",
+      "description": "Separate company bank account master list for customer payment remittance on Service Invoices.",
+      "type": "object",
+      "properties": {
+        "bankName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "accountTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "accountNumber": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "iban": { "type": "string", "maxLength": 64 },
+        "branchName": { "type": "string", "maxLength": 120 },
+        "isDefault": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["Active", "Inactive"] },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bankName", "accountTitle", "accountNumber", "isDefault", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Recorded client payment against an invoice in PKR.",
+      "type": "object",
+      "properties": {
+        "invoiceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceNumber": { "type": "string", "maxLength": 40 },
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "accountId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accountName": { "type": "string", "maxLength": 100 },
+        "amount": { "type": "number" },
+        "paymentDate": { "type": "string", "maxLength": 20 },
+        "method": { "type": "string", "enum": ["Bank Transfer", "Cash", "Card", "Wire", "Check"] },
+        "reference": { "type": "string", "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 240 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["invoiceId", "invoiceNumber", "customerId", "customerName", "accountId", "accountName", "amount", "paymentDate", "method", "ownerUid", "createdAt"]
+    },
+    "ReminderLog": {
+      "title": "Reminder Log",
+      "description": "Automated or manual payment reminder email log.",
+      "type": "object",
+      "properties": {
+        "invoiceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceNumber": { "type": "string", "maxLength": 40 },
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "recipientEmail": { "type": "string", "format": "email", "maxLength": 180 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "bodyPreview": { "type": "string", "maxLength": 800 },
+        "triggerType": { "type": "string", "enum": ["Automated Schedule", "Manual Dispatch"] },
+        "sentAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["Queued", "Dispatched"] },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["invoiceId", "invoiceNumber", "customerId", "customerName", "recipientEmail", "subject", "triggerType", "sentAt", "status", "ownerUid", "createdAt"]
+    },
+    "JournalEntry": {
+      "title": "Journal Entry",
+      "description": "Balanced double-entry accounting journal voucher.",
+      "type": "object",
+      "properties": {
+        "entryNumber": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "entryDate": { "type": "string", "maxLength": 20 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "referenceType": { "type": "string", "enum": ["Manual", "ServiceInvoice", "InvoicePayment", "CashVoucher", "BankTransfer", "Payroll", "LoanDisbursement", "Subscription"] },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "lines": { "type": "array", "description": "Bounded array of up to 30 balanced debit/credit lines." },
+        "totalDebit": { "type": "number" },
+        "totalCredit": { "type": "number" },
+        "status": { "type": "string", "enum": ["Posted", "Reversed"] },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entryNumber", "entryDate", "description", "referenceType", "lines", "totalDebit", "totalCredit", "status", "ownerUid", "createdAt"]
+    },
+    "Employee": {
+      "title": "Employee",
+      "description": "Employee master profile with biometric terminal mapping, mobile logon credentials, shift timings, and compensation rates in PKR.",
+      "type": "object",
+      "properties": {
+        "empCode": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "department": { "type": "string", "maxLength": 80 },
+        "designation": { "type": "string", "maxLength": 80 },
+        "joinDate": { "type": "string", "maxLength": 20 },
+        "baseSalary": { "type": "number" },
+        "hourlyRate": { "type": "number" },
+        "bankAccount": { "type": "string", "maxLength": 80 },
+        "salaryAccountId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "biometricDeviceId": { "type": "string", "maxLength": 64 },
+        "avatarUrl": { "type": "string", "maxLength": 35000 },
+        "bloodGroup": { "type": "string", "maxLength": 16 },
+        "shiftStart": { "type": "string", "maxLength": 10 },
+        "shiftEnd": { "type": "string", "maxLength": 10 },
+        "assignedLocationName": { "type": "string", "maxLength": 100 },
+        "mobileLoginEnabled": { "type": "boolean" },
+        "mobileUsername": { "type": "string", "maxLength": 64 },
+        "mobileLoginEmail": { "type": "string", "maxLength": 180 },
+        "mobileAuthUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mobilePin": { "type": "string", "maxLength": 12 },
+        "status": { "type": "string", "enum": ["Active", "On Leave", "Terminated"] },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["empCode", "fullName", "email", "department", "designation", "baseSalary", "hourlyRate", "biometricDeviceId", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "AttendanceLog": {
+      "title": "Biometric & Mobile Attendance Log",
+      "description": "Biometric terminal or mobile GPS check-in/check-out attendance record with geofence metadata and offline sync support.",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeName": { "type": "string", "maxLength": 120 },
+        "employeeEmail": { "type": "string", "maxLength": 180 },
+        "date": { "type": "string", "maxLength": 20 },
+        "checkIn": { "type": "string", "maxLength": 20 },
+        "checkOut": { "type": "string", "maxLength": 20 },
+        "punchInTimeIso": { "type": "string", "maxLength": 40 },
+        "punchOutTimeIso": { "type": "string", "maxLength": 40 },
+        "punchInLat": { "type": "number" },
+        "punchInLng": { "type": "number" },
+        "punchOutLat": { "type": "number" },
+        "punchOutLng": { "type": "number" },
+        "punchInDistanceMeters": { "type": "number" },
+        "punchOutDistanceMeters": { "type": "number" },
+        "punchInAccuracyMeters": { "type": "number" },
+        "punchOutAccuracyMeters": { "type": "number" },
+        "punchInLocationStatus": { "type": "string", "enum": ["At Office", "Outside", "No GPS"] },
+        "punchOutLocationStatus": { "type": "string", "enum": ["At Office", "Outside", "No GPS"] },
+        "punchOutReason": { "type": "string", "maxLength": 240 },
+        "locationLabel": { "type": "string", "maxLength": 120 },
+        "offlineLogged": { "type": "boolean" },
+        "syncedAtIso": { "type": "string", "maxLength": 40 },
+        "biometricTerminal": { "type": "string", "maxLength": 80 },
+        "verificationMethod": { "type": "string", "enum": ["Fingerprint", "FaceID", "RFID", "Mobile GPS"] },
+        "hoursWorked": { "type": "number" },
+        "overtimeHours": { "type": "number" },
+        "status": { "type": "string", "enum": ["Present", "Late", "Half-Day", "Absent", "On Leave"] },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeId", "employeeName", "date", "biometricTerminal", "verificationMethod", "hoursWorked", "overtimeHours", "status", "ownerUid", "createdAt"]
+    },
+    "EmployeeLoan": {
+      "title": "Employee Loan or Advance",
+      "description": "Salary advance or loan requested by or issued to an employee with installment tracking.",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeName": { "type": "string", "maxLength": 120 },
+        "employeeEmail": { "type": "string", "maxLength": 180 },
+        "loanType": { "type": "string", "enum": ["Salary Advance", "Personal Loan", "Equipment Loan"] },
+        "principalAmount": { "type": "number" },
+        "monthlyInstallment": { "type": "number" },
+        "remainingBalance": { "type": "number" },
+        "disbursedAccountId": { "type": "string", "maxLength": 128 },
+        "loanAccountId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "issueDate": { "type": "string", "maxLength": 20 },
+        "reason": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "enum": ["Requested", "Active", "Settled", "Rejected"] },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeId", "employeeName", "loanType", "principalAmount", "monthlyInstallment", "remainingBalance", "issueDate", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "PayrollRun": {
+      "title": "Payroll Run",
+      "description": "Monthly payroll slip calculated from attendance, overtime, and loan/advance deductions in PKR.",
+      "type": "object",
+      "properties": {
+        "period": { "type": "string", "maxLength": 20 },
+        "employeeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeName": { "type": "string", "maxLength": 120 },
+        "employeeEmail": { "type": "string", "maxLength": 180 },
+        "baseSalary": { "type": "number" },
+        "overtimeHours": { "type": "number" },
+        "overtimePay": { "type": "number" },
+        "absenceDeduction": { "type": "number" },
+        "loanDeduction": { "type": "number" },
+        "loanId": { "type": "string", "maxLength": 128 },
+        "netPay": { "type": "number" },
+        "paidAccountId": { "type": "string", "maxLength": 128 },
+        "salaryAccountId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["Draft", "Approved", "Paid"] },
+        "paidAt": { "type": "string", "maxLength": 40 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["period", "employeeId", "employeeName", "baseSalary", "overtimeHours", "overtimePay", "absenceDeduction", "loanDeduction", "netPay", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "HrLetterConfig": {
+      "title": "HR Letter Configuration",
+      "description": "Administrator-configured standard letter wording templates, authorized signer name/title, and optional default digital signature & company stamp.",
+      "type": "object",
+      "properties": {
+        "signerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "signerTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "signatureDataUrl": { "type": "string", "maxLength": 40000 },
+        "stampDataUrl": { "type": "string", "maxLength": 40000 },
+        "showDigitalSignature": { "type": "boolean" },
+        "showCompanyStamp": { "type": "boolean" },
+        "templates": { "type": "object", "description": "Map of letter type keys (offer, appointment, confirmation, salary_certificate, experience) to standard wording strings." },
+        "updatedByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["signerName", "signerTitle", "templates", "updatedByUid", "updatedByName", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "HrLetterCounter": {
+      "title": "HR Letter Sequence Counter",
+      "description": "Monotonic counter for sequential LT letter reference numbers.",
+      "type": "object",
+      "properties": {
+        "nextNumber": { "type": "number" },
+        "lastLetterNumber": { "type": "string", "maxLength": 32 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nextNumber", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "HrLetter": {
+      "title": "Issued HR Letter",
+      "description": "Editable issued HR letter record with LT reference number, optional monthly salary, company signature, digital signature & stamp, and optional acceptance block.",
+      "type": "object",
+      "properties": {
+        "letterNumber": { "type": "string", "minLength": 6, "maxLength": 32, "pattern": "^LT-[0-9]{4,}$" },
+        "letterType": { "type": "string", "enum": ["offer", "appointment", "confirmation", "salary_certificate", "experience"] },
+        "letterTitle": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "employeeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "empCode": { "type": "string", "maxLength": 32 },
+        "recipientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "recipientEmail": { "type": "string", "maxLength": 180 },
+        "position": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "department": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "joiningDate": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "monthlySalary": { "type": "number" },
+        "salaryInWords": { "type": "string", "maxLength": 240 },
+        "showSalary": { "type": "boolean" },
+        "issueDate": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "bodyText": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "bodyAboveSignature": { "type": "string", "minLength": 1, "maxLength": 6000 },
+        "acceptanceBelowSignature": { "type": "string", "maxLength": 3000 },
+        "signerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "signerTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "signatureDataUrl": { "type": "string", "maxLength": 40000 },
+        "stampDataUrl": { "type": "string", "maxLength": 40000 },
+        "showDigitalSignature": { "type": "boolean" },
+        "showCompanyStamp": { "type": "boolean" },
+        "issuedByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "issuedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "issuedByEmail": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "updatedByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByName": { "type": "string", "maxLength": 120 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["letterNumber", "letterType", "letterTitle", "recipientName", "position", "department", "joiningDate", "issueDate", "bodyText", "bodyAboveSignature", "signerName", "signerTitle", "issuedByUid", "issuedByName", "issuedByEmail", "ownerUid", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "Audit Log",
+      "description": "Immutable activity and compliance audit log tracking issued and updated HR letters, wording changes, and signer updates.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["hr_letter", "hr_letter_config", "rbac"] },
+        "action": { "type": "string", "enum": ["LETTER_ISSUED", "LETTER_UPDATED", "WORDING_UPDATED", "WORDING_REVERTED", "SIGNER_UPDATED"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetLabel": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "details": { "type": "string", "maxLength": 2000 },
+        "actorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "actorEmail": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "timestampIso": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "action", "targetId", "targetLabel", "summary", "actorUid", "actorName", "actorEmail", "timestampIso", "ownerUid", "createdAt"]
+    },
+    "LeaveType": {
+      "title": "Pakistan Leave Type Configuration",
+      "description": "Configured leave type rules (Pakistan local law defaults or custom), including annual days, paid flag, carry-forward limit, service tenure eligibility, encashment, and half-day support.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "daysPerYear": { "type": "number" },
+        "isUnlimited": { "type": "boolean" },
+        "isPaid": { "type": "boolean" },
+        "carryForwardMax": { "type": "number" },
+        "afterMonthsOfService": { "type": "number" },
+        "encashable": { "type": "boolean" },
+        "halfDayAllowed": { "type": "boolean" },
+        "isPakistanDefault": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["Active", "Inactive"] },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "daysPerYear", "isUnlimited", "isPaid", "carryForwardMax", "afterMonthsOfService", "encashable", "halfDayAllowed", "isPakistanDefault", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "LeaveAssignment": {
+      "title": "Employee Leave Quota Assignment",
+      "description": "Assigns a leave type quota and carried-forward balance to a specific employee for a calendar year.",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "employeeEmail": { "type": "string", "maxLength": 180 },
+        "leaveTypeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leaveCode": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "leaveName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "year": { "type": "number" },
+        "allocatedDays": { "type": "number" },
+        "carryForwardDays": { "type": "number" },
+        "isUnlimited": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["Active", "Suspended"] },
+        "notes": { "type": "string", "maxLength": 240 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeId", "employeeName", "leaveTypeId", "leaveCode", "leaveName", "year", "allocatedDays", "carryForwardDays", "isUnlimited", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "EmployeeLeave": {
+      "title": "Employee Leave Entry",
+      "description": "Tracks individual employee leave applications, half-day or multi-day durations, and approval status.",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "employeeEmail": { "type": "string", "maxLength": 180 },
+        "leaveTypeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leaveCode": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "leaveName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "year": { "type": "number" },
+        "startDate": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "endDate": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "isHalfDay": { "type": "boolean" },
+        "halfDaySession": { "type": "string", "enum": ["First Half", "Second Half"] },
+        "daysCount": { "type": "number" },
+        "isPaid": { "type": "boolean" },
+        "reason": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected", "Cancelled"] },
+        "approvedBy": { "type": "string", "maxLength": 120 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeId", "employeeName", "leaveTypeId", "leaveCode", "leaveName", "year", "startDate", "endDate", "isHalfDay", "daysCount", "isPaid", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "HrMobileConfig": {
+      "title": "HR Office & Mobile Settings",
+      "description": "Company branding for employee digital ID card, office GPS coordinates, geofence radius, and default shift window.",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "officeName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "officeLat": { "type": "number" },
+        "officeLng": { "type": "number" },
+        "geofenceRadiusMeters": { "type": "number" },
+        "defaultShiftStart": { "type": "string", "maxLength": 10 },
+        "defaultShiftEnd": { "type": "string", "maxLength": 10 },
+        "allowOfflinePunch": { "type": "boolean" },
+        "updatedByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["companyName", "officeName", "officeLat", "officeLng", "geofenceRadiusMeters", "defaultShiftStart", "defaultShiftEnd", "allowOfflinePunch", "updatedByUid", "updatedByName", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "EmployeeClaim": {
+      "title": "Employee Expense Claim",
+      "description": "Employee submitted travel/market expense claim with line items, optional receipt image, and approval/payment status.",
+      "type": "object",
+      "properties": {
+        "claimNumber": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "employeeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "employeeEmail": { "type": "string", "maxLength": 180 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "claimDate": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "totalAmount": { "type": "number" },
+        "lines": { "type": "array", "description": "Bounded array of up to 20 claim expense lines." },
+        "receiptPhoto": { "type": "string", "maxLength": 45000 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["Waiting", "Approved", "Paid", "Rejected", "Withdrawn"] },
+        "approvedBy": { "type": "string", "maxLength": 120 },
+        "approvedAt": { "type": "string", "maxLength": 40 },
+        "paidAt": { "type": "string", "maxLength": 40 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["claimNumber", "employeeId", "employeeName", "title", "claimDate", "totalAmount", "lines", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "Proposal": {
+      "title": "Customer Proposal",
+      "description": "Desktop Application, Cloud Application, or Application Extension proposal with existing or manual customer details, dual-logo header support, itemized scope, optional GST/WHT, deployment timeframe, and revision history.",
+      "type": "object",
+      "properties": {
+        "proposalNumber": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "proposalType": { "type": "string", "enum": ["Desktop Application", "Cloud Application", "Application Extension"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "proposalDate": { "type": "string", "maxLength": 20 },
+        "validUntil": { "type": "string", "maxLength": 20 },
+        "customerSource": { "type": "string", "enum": ["existing", "manual"] },
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "customerAddress": { "type": "string", "maxLength": 300 },
+        "customerEmail": { "type": "string", "maxLength": 180 },
+        "customerPhone": { "type": "string", "maxLength": 40 },
+        "contactPerson": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "contactDesignation": { "type": "string", "maxLength": 80 },
+        "customerLogoUrl": { "type": "string", "maxLength": 35000 },
+        "existingProjectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "existingProjectName": { "type": "string", "maxLength": 140 },
+        "sourceDraftId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceDraftName": { "type": "string", "maxLength": 120 },
+        "scopeSummary": { "type": "string", "maxLength": 4000 },
+        "deliverables": { "type": "string", "maxLength": 4000 },
+        "deploymentTimeframe": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "estimatedStartDate": { "type": "string", "maxLength": 20 },
+        "estimatedGoLiveDate": { "type": "string", "maxLength": 20 },
+        "lineItems": { "type": "array", "description": "Bounded array of up to 25 proposal scope/pricing rows." },
+        "subtotal": { "type": "number" },
+        "gstEnabled": { "type": "boolean" },
+        "gstRate": { "type": "number" },
+        "gstAmount": { "type": "number" },
+        "whtEnabled": { "type": "boolean" },
+        "whtRate": { "type": "number" },
+        "whtAmount": { "type": "number" },
+        "whtMode": { "type": "string", "enum": ["Add", "Deduct"] },
+        "totalAmount": { "type": "number" },
+        "paymentTerms": { "type": "string", "maxLength": 2500 },
+        "termsAndConditions": { "type": "string", "maxLength": 4000 },
+        "showBankAccounts": { "type": "boolean" },
+        "paymentBankAccounts": { "type": "array", "description": "Up to 2 selected company bank accounts for remittance." },
+        "currentVersion": { "type": "number" },
+        "revisions": { "type": "array", "description": "Revision history snapshots (up to 25 versions)." },
+        "status": { "type": "string", "enum": ["Draft", "Sent", "Revision Requested", "Approved", "Converted", "Rejected"] },
+        "approvedAt": { "type": "string", "maxLength": 40 },
+        "approvedByName": { "type": "string", "maxLength": 120 },
+        "agreementId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "agreementNumber": { "type": "string", "maxLength": 40 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["proposalNumber", "proposalType", "title", "proposalDate", "validUntil", "customerSource", "customerName", "customerAddress", "contactPerson", "scopeSummary", "deliverables", "deploymentTimeframe", "lineItems", "subtotal", "gstEnabled", "gstRate", "gstAmount", "whtEnabled", "whtRate", "whtAmount", "totalAmount", "paymentTerms", "termsAndConditions", "currentVersion", "revisions", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "ProposalDraftTemplate": {
+      "title": "Proposal Master Draft Template",
+      "description": "Latest updated master proposal draft template selectable when preparing Desktop, Cloud, or Extension proposals.",
+      "type": "object",
+      "properties": {
+        "draftName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "proposalType": { "type": "string", "enum": ["Desktop Application", "Cloud Application", "Application Extension"] },
+        "versionLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "titleTemplate": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "scopeSummary": { "type": "string", "maxLength": 4000 },
+        "deliverables": { "type": "string", "maxLength": 4000 },
+        "deploymentTimeframe": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "paymentTerms": { "type": "string", "maxLength": 2500 },
+        "termsAndConditions": { "type": "string", "maxLength": 4000 },
+        "agreementLegalClauses": { "type": "string", "maxLength": 5000 },
+        "defaultLineItems": { "type": "array", "description": "Default scope/pricing line items." },
+        "defaultGstEnabled": { "type": "boolean" },
+        "defaultGstRate": { "type": "number" },
+        "defaultWhtEnabled": { "type": "boolean" },
+        "defaultWhtRate": { "type": "number" },
+        "isDefault": { "type": "boolean" },
+        "updatedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["draftName", "proposalType", "versionLabel", "titleTemplate", "scopeSummary", "deliverables", "deploymentTimeframe", "paymentTerms", "termsAndConditions", "agreementLegalClauses", "defaultLineItems", "defaultGstEnabled", "defaultGstRate", "defaultWhtEnabled", "defaultWhtRate", "isDefault", "updatedByName", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "Agreement": {
+      "title": "Formal Software & Service Agreement",
+      "description": "Binding agreement converted from an approved proposal with dual-logo header, signatures, and direct links to Projects & Advance Invoicing.",
+      "type": "object",
+      "properties": {
+        "agreementNumber": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "proposalId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "proposalNumber": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "proposalVersion": { "type": "number" },
+        "proposalType": { "type": "string", "enum": ["Desktop Application", "Cloud Application", "Application Extension"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "agreementDate": { "type": "string", "maxLength": 20 },
+        "effectiveDate": { "type": "string", "maxLength": 20 },
+        "customerSource": { "type": "string", "enum": ["existing", "manual"] },
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "customerAddress": { "type": "string", "maxLength": 300 },
+        "customerEmail": { "type": "string", "maxLength": 180 },
+        "customerPhone": { "type": "string", "maxLength": 40 },
+        "contactPerson": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "contactDesignation": { "type": "string", "maxLength": 80 },
+        "customerLogoUrl": { "type": "string", "maxLength": 35000 },
+        "existingProjectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "existingProjectName": { "type": "string", "maxLength": 140 },
+        "scopeSummary": { "type": "string", "maxLength": 4000 },
+        "deliverables": { "type": "string", "maxLength": 4000 },
+        "deploymentTimeframe": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "lineItems": { "type": "array", "description": "Final approved scope/pricing lines." },
+        "subtotal": { "type": "number" },
+        "gstEnabled": { "type": "boolean" },
+        "gstRate": { "type": "number" },
+        "gstAmount": { "type": "number" },
+        "whtEnabled": { "type": "boolean" },
+        "whtRate": { "type": "number" },
+        "whtAmount": { "type": "number" },
+        "whtMode": { "type": "string", "enum": ["Add", "Deduct"] },
+        "totalAmount": { "type": "number" },
+        "paymentTerms": { "type": "string", "maxLength": 2500 },
+        "termsAndConditions": { "type": "string", "maxLength": 4000 },
+        "legalClauses": { "type": "string", "maxLength": 5000 },
+        "showBankAccounts": { "type": "boolean" },
+        "paymentBankAccounts": { "type": "array", "description": "Up to 2 company bank accounts." },
+        "companySignerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "companySignerTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "clientSignerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "clientSignerDesignation": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["Pending Signature", "Active Signed", "Completed", "Terminated"] },
+        "linkedProjectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "linkedInvoiceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["agreementNumber", "proposalId", "proposalNumber", "proposalVersion", "proposalType", "title", "agreementDate", "effectiveDate", "customerSource", "customerName", "customerAddress", "contactPerson", "scopeSummary", "deliverables", "deploymentTimeframe", "lineItems", "subtotal", "gstEnabled", "gstRate", "gstAmount", "whtEnabled", "whtRate", "whtAmount", "totalAmount", "paymentTerms", "termsAndConditions", "legalClauses", "companySignerName", "companySignerTitle", "clientSignerName", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "CompanyProfile": {
+      "title": "Company Profile & Branding",
+      "description": "Organization master profile, tax identifiers, address, authorized signatory, and compressed company logo synced across the app, invoices, proposals, HR letters, and mobile ID cards.",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "legalName": { "type": "string", "maxLength": 160 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "registrationNo": { "type": "string", "maxLength": 80 },
+        "taxId": { "type": "string", "maxLength": 80 },
+        "addressLine1": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "addressLine2": { "type": "string", "maxLength": 180 },
+        "addressLine3": { "type": "string", "maxLength": 180 },
+        "city": { "type": "string", "maxLength": 80 },
+        "country": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "email": { "type": "string", "maxLength": 180 },
+        "letterEmail": { "type": "string", "maxLength": 180 },
+        "website": { "type": "string", "maxLength": 180 },
+        "defaultCurrency": { "type": "string", "minLength": 2, "maxLength": 12 },
+        "defaultSignerName": { "type": "string", "maxLength": 120 },
+        "defaultSignerTitle": { "type": "string", "maxLength": 120 },
+        "logoDataUrl": { "type": "string", "maxLength": 40000 },
+        "updatedByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["companyName", "addressLine1", "phone", "defaultCurrency", "updatedByUid", "updatedByName", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "AppCredential": {
+      "title": "Application Credential",
+      "description": "PII-free application-level login credentials using salted PBKDF2-HMAC-SHA256 hashes for ERP staff and mobile employees.",
+      "type": "object",
+      "properties": {
+        "username": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-z0-9._@-]+$" },
+        "userType": { "type": "string", "enum": ["staff", "employee"] },
+        "targetId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "roleId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roleName": { "type": "string", "maxLength": 64 },
+        "department": { "type": "string", "maxLength": 80 },
+        "passwordSalt": { "type": "string", "minLength": 16, "maxLength": 128 },
+        "passwordHash": { "type": "string", "minLength": 32, "maxLength": 128 },
+        "isActive": { "type": "boolean" },
+        "workspaceOwnerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["username", "userType", "targetId", "displayName", "passwordSalt", "passwordHash", "isActive", "workspaceOwnerUid", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "TodoItem": {
+      "title": "To-Do Task & Reminder",
+      "description": "Actionable workspace task with priority, category, optional linked invoice/customer/project, and scheduled notification reminder.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "taskType": { "type": "string", "maxLength": 64 },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Urgent"] },
+        "category": { "type": "string", "enum": ["General", "Invoicing", "Project", "HR & Payroll", "Client Follow-Up", "Compliance"] },
+        "status": { "type": "string", "enum": ["Pending", "In Progress", "Completed"] },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "dueTime": { "type": "string", "maxLength": 10 },
+        "notifyEnabled": { "type": "boolean" },
+        "notifyBeforeMinutes": { "type": "number" },
+        "notifyAtIso": { "type": "string", "maxLength": 40 },
+        "notifiedAt": { "type": "string", "maxLength": 40 },
+        "snoozedUntilIso": { "type": "string", "maxLength": 40 },
+        "assignedEmployeeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assignedEmployeeCode": { "type": "string", "maxLength": 32 },
+        "assignedToName": { "type": "string", "maxLength": 100 },
+        "assignedToUsername": { "type": "string", "maxLength": 64 },
+        "linkedInvoiceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "linkedInvoiceNumber": { "type": "string", "maxLength": 40 },
+        "linkedCustomerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "linkedCustomerName": { "type": "string", "maxLength": 140 },
+        "linkedProjectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "linkedProjectName": { "type": "string", "maxLength": 140 },
+        "completedAt": { "type": "string", "maxLength": 40 },
+        "createdByName": { "type": "string", "maxLength": 100 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "priority", "category", "status", "dueDate", "notifyEnabled", "notifyBeforeMinutes", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "ChatConversation": {
+      "title": "Social & WhatsApp Conversation",
+      "description": "Omnichannel conversation thread for WhatsApp, Facebook Messenger, and Instagram DM history imports and CRM follow-ups, linked optionally to a Customer Ledger account.",
+      "type": "object",
+      "properties": {
+        "channel": { "type": "string", "enum": ["whatsapp", "facebook", "instagram"] },
+        "externalThreadId": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "contactName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "contactHandle": { "type": "string", "maxLength": 120 },
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "maxLength": 140 },
+        "assignedStaffUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assignedStaffName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["Open", "Pending", "Resolved"] },
+        "unreadCount": { "type": "number" },
+        "messageCount": { "type": "number" },
+        "lastMessageText": { "type": "string", "maxLength": 500 },
+        "lastMessageAt": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "lastInboundAt": { "type": "string", "maxLength": 40 },
+        "importSource": { "type": "string", "maxLength": 120 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["channel", "externalThreadId", "contactName", "status", "unreadCount", "messageCount", "lastMessageText", "lastMessageAt", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "Social & WhatsApp Message",
+      "description": "Individual imported, CRM-logged, or Meta webhook message stored inside a conversation thread.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channel": { "type": "string", "enum": ["whatsapp", "facebook", "instagram"] },
+        "externalMessageId": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "direction": { "type": "string", "enum": ["inbound", "outbound"] },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "messageType": { "type": "string", "enum": ["text", "image", "document", "audio", "system"] },
+        "mediaCaption": { "type": "string", "maxLength": 400 },
+        "source": { "type": "string", "enum": ["imported_history", "manual_crm", "meta_webhook"] },
+        "sentAtIso": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "channel", "externalMessageId", "direction", "senderName", "body", "messageType", "source", "sentAtIso", "ownerUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/systemMeta/{metaId}": {
+      "schema": { "$ref": "#/entities/AuthBootstrapMeta" },
+      "description": "One-time workspace administrator bootstrap metadata."
+    },
+    "/appCredentials/{credentialId}": {
+      "schema": { "$ref": "#/entities/AppCredential" },
+      "description": "Salted PBKDF2-HMAC-SHA256 application-level login credentials."
+    },
+    "/companyProfile/{profileId}": {
+      "schema": { "$ref": "#/entities/CompanyProfile" },
+      "description": "Company profile, branding, address, and logo configuration."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Administrator privilege markers keyed by Firebase Auth UID."
+    },
+    "/roles/{roleId}": {
+      "schema": { "$ref": "#/entities/Role" },
+      "description": "RBAC role templates and granular module rights."
+    },
+    "/staffUsers/{uid}": {
+      "schema": { "$ref": "#/entities/StaffUser" },
+      "description": "Staff user access assignments and statuses."
+    },
+    "/serviceItems/{itemId}": {
+      "schema": { "$ref": "#/entities/ServiceItem" },
+      "description": "Defined service items, license agreements, and terms for invoicing."
+    },
+    "/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/Account" },
+      "description": "3-Level Chart of Accounts (01-001-0000) including Cash, Bank, and Customer accounts."
+    },
+    "/projectDefinitions/{defId}": {
+      "schema": { "$ref": "#/entities/ProjectDefinition" },
+      "description": "Master list of defined projects (Desktop/Cloud/Mobile/etc.) attachable to customers."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Client projects attached to customers with project type and backend support models."
+    },
+    "/milestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/Milestone" },
+      "description": "Billable milestones linked to client projects."
+    },
+    "/allocations/{allocationId}": {
+      "schema": { "$ref": "#/entities/Allocation" },
+      "description": "Employee resource allocation records per project."
+    },
+    "/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "Monthly, quarterly, and yearly recurring billing plans."
+    },
+    "/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/Invoice" },
+      "description": "Multi-line service invoices in PKR with agreement, terms, and selectable payment bank accounts."
+    },
+    "/bankAccounts/{bankAccountId}": {
+      "schema": { "$ref": "#/entities/CompanyBankAccount" },
+      "description": "Separate company bank account list for Service Invoice remittance selection."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Customer invoice payment records."
+    },
+    "/reminderLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ReminderLog" },
+      "description": "Automated email payment reminder history."
+    },
+    "/journalEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "Balanced double-entry journal vouchers."
+    },
+    "/employees/{employeeId}": {
+      "schema": { "$ref": "#/entities/Employee" },
+      "description": "Employee directory with biometric device mapping."
+    },
+    "/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/AttendanceLog" },
+      "description": "Biometric attendance logs."
+    },
+    "/employeeLoans/{loanId}": {
+      "schema": { "$ref": "#/entities/EmployeeLoan" },
+      "description": "Employee salary advances and loans."
+    },
+    "/payrolls/{payrollId}": {
+      "schema": { "$ref": "#/entities/PayrollRun" },
+      "description": "Generated payroll slips with overtime and loan deductions."
+    },
+    "/hrLetterConfig/{configId}": {
+      "schema": { "$ref": "#/entities/HrLetterConfig" },
+      "description": "Standard HR letter wording templates and authorized signer configuration."
+    },
+    "/hrLetterCounters/{counterId}": {
+      "schema": { "$ref": "#/entities/HrLetterCounter" },
+      "description": "Monotonic LT sequential numbering counter."
+    },
+    "/hrLetters/{letterId}": {
+      "schema": { "$ref": "#/entities/HrLetter" },
+      "description": "Immutable issued HR letters with sequential LT numbers."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable activity audit log for HR letters, wording updates, and signer changes."
+    },
+    "/leaveTypes/{leaveTypeId}": {
+      "schema": { "$ref": "#/entities/LeaveType" },
+      "description": "Pakistan labour law and custom leave type policies."
+    },
+    "/leaveAssignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/LeaveAssignment" },
+      "description": "Annual leave quota assignments per employee."
+    },
+    "/employeeLeaves/{leaveId}": {
+      "schema": { "$ref": "#/entities/EmployeeLeave" },
+      "description": "Employee leave requests and tracking records."
+    },
+    "/hrMobileConfig/{configId}": {
+      "schema": { "$ref": "#/entities/HrMobileConfig" },
+      "description": "Company branding, office GPS geofence coordinates, and mobile punch policy configuration."
+    },
+    "/employeeClaims/{claimId}": {
+      "schema": { "$ref": "#/entities/EmployeeClaim" },
+      "description": "Employee expense claims submitted from mobile app for HR/Finance review and payment."
+    },
+    "/proposals/{proposalId}": {
+      "schema": { "$ref": "#/entities/Proposal" },
+      "description": "Customer proposals for Desktop Application, Cloud Application, and Application Extensions with revision history, optional GST/WHT, and approval tracking."
+    },
+    "/proposalDrafts/{draftId}": {
+      "schema": { "$ref": "#/entities/ProposalDraftTemplate" },
+      "description": "Latest updated master proposal draft templates selectable when creating new customer proposals."
+    },
+    "/agreements/{agreementId}": {
+      "schema": { "$ref": "#/entities/Agreement" },
+      "description": "Formal software & service agreements converted from approved proposals with dual-logo headers and bridge to Projects & Invoicing."
+    },
+    "/todos/{todoId}": {
+      "schema": { "$ref": "#/entities/TodoItem" },
+      "description": "Workspace To-Do tasks and follow-ups with scheduled notification reminders and optional links to due invoices."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/ChatConversation" },
+      "description": "WhatsApp, Facebook Messenger, and Instagram DM conversation threads with customer account linkage."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Individual messages belonging to a conversation thread, imported from chat history or logged in CRM."
+    }
+  }
+}
